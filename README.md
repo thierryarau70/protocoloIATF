@@ -31,7 +31,7 @@ npm run typecheck
 
 | Ambiente na Vercel | Banco (`DATABASE_URL`) |
 |---|---|
-| Production (`main`) | Supabase, projeto `protocolo-iatf` (São Paulo), pelo **Shared Pooler** (IPv4, porta 6543) |
+| Production (`main`) | Supabase compartilhado (São Paulo), schema `protocolo_iatf`, usuário `app_iatf`, pelo **Shared Pooler** (IPv4, porta 6543) |
 | Preview (outras branches e PRs) | Neon, banco `protocolo_iatf_preview`, vazio e só para testes |
 
 Cada ambiente tem sua própria `NUXT_SESSION_PASSWORD`. Preview nunca aponta para o banco de produção:
@@ -45,6 +45,10 @@ as migrações rodam no build, então um PR de teste mexeria nos dados reais.
 "Esqueci a senha" só aparece com `RESEND_API_KEY` (e `EMAIL_REMETENTE`, de um domínio verificado no Resend) definida no build. Para testar local sem chave: `NUXT_PUBLIC_EMAIL_ATIVO=true npm run dev` (o e-mail sai no terminal).
 
 Migrações novas: altere `server/database/schema.ts` e rode `npm run db:generate`.
+
+Em produção o banco é compartilhado com outros apps. O usuário `app_iatf` tem `search_path = protocolo_iatf`, então o
+código usa os nomes das tabelas sem schema. O `db:generate` escreve `REFERENCES "public"."tabela"` nas chaves
+estrangeiras: em migração nova, troque por `REFERENCES "tabela"`, senão ela falha em produção.
 
 ## Arquitetura
 
